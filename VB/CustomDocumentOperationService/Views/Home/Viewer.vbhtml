@@ -6,28 +6,30 @@
 </style>
 <script>
     function CustomizeMenuActions(s, e) {
-        var itemDisabled = ko.observable(true);
-        s.Init.AddHandler(function (s) {
-            var reportPreview = s.GetReportPreview();
-            reportPreview.events.on('propertyChanged', (e) => {
-                if(e.propertyName === 'exportDisabled') {
-                    itemDisabled(e.newValue);
-                }
-            });
-            itemDisabled(reportPreview.exportDisabled);
-        });
-        var sendViaEmailItem = {
+        var sendViaEmailItem = new DevExpress.Reporting.CustomAction({
             id: 'someCustomId',
             imageClassName: 'custom-image-item',
             text: 'Send via Email',
+            // The toolbar tooltip displays the text and the shortcut: "Send via Email (Alt+S)".
+            hotKey: { altKey: true, keyCode: 'S'.charCodeAt(0) },
             visible: true,
-            disabled: itemDisabled,
+            disabled: true,
             clickAction: function () {
                 s.PerformCustomDocumentOperation('someone@test.com')
-                    .done((arg) => alert('Document ' + arg.documentId + " : " + arg.message));
+                    .then((arg) => alert('Document ' + arg.documentId + " : " + arg.message));
             }
-        };
+        });
         e.Actions.push(sendViaEmailItem);
+
+        s.Init.AddHandler(function (s) {
+            var reportPreview = s.GetReportPreview();
+            reportPreview.events.on('propertyChanged', (e) => {
+                if (e.propertyName === 'exportDisabled') {
+                    sendViaEmailItem.disabled = e.newValue;
+                }
+            });
+            sendViaEmailItem.disabled = reportPreview.exportDisabled;
+        });
     }
 </script>
 @Html.DevExpress().WebDocumentViewer(
